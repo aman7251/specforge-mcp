@@ -1,0 +1,90 @@
+{
+  "job_id": "demo-users-api",
+  "status": "done",
+  "target": "samples/sample.har",
+  "api_spec": {
+    "title": "Demo Users API",
+    "base_url": "https://demo.example",
+    "endpoints": [
+      {
+        "operation_id": "get_api_users",
+        "method": "GET",
+        "path_template": "/api/users",
+        "summary": "GET /api/users",
+        "params": [{ "name": "page", "location": "query", "type": "int", "required": false, "example": "1" }],
+        "request_schema": null,
+        "response_schema": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } },
+        "sample_response": [{ "id": 1, "name": "Ada" }, { "id": 2, "name": "Linus" }],
+        "depends_on": []
+      },
+      {
+        "operation_id": "get_api_users_by_user_id",
+        "method": "GET",
+        "path_template": "/api/users/{user_id}",
+        "summary": "GET /api/users/{user_id}",
+        "params": [{ "name": "user_id", "location": "path", "type": "int", "required": true, "example": "1" }],
+        "request_schema": null,
+        "response_schema": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "email": { "type": "string" }, "active": { "type": "boolean" } } },
+        "sample_response": { "id": 1, "name": "Ada", "email": "ada@example.com", "active": true },
+        "depends_on": ["get_api_users"]
+      },
+      {
+        "operation_id": "get_api_users_by_user_id_posts",
+        "method": "GET",
+        "path_template": "/api/users/{user_id}/posts",
+        "summary": "GET /api/users/{user_id}/posts",
+        "params": [{ "name": "user_id", "location": "path", "type": "int", "required": true, "example": "1" }],
+        "request_schema": null,
+        "response_schema": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "title": { "type": "string" }, "user_id": { "type": "integer" } } } },
+        "sample_response": [{ "id": 10, "title": "Hello world", "user_id": 1 }],
+        "depends_on": ["get_api_users", "get_api_users_by_user_id"]
+      },
+      {
+        "operation_id": "post_api_users",
+        "method": "POST",
+        "path_template": "/api/users",
+        "summary": "POST /api/users",
+        "params": [],
+        "request_schema": { "type": "object", "properties": { "name": { "type": "string" } } },
+        "response_schema": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } },
+        "sample_response": { "id": 3, "name": "Grace" },
+        "depends_on": []
+      }
+    ]
+  },
+  "files": {
+    "manifest.json": "{\n  \"name\": \"demo-users-api\",\n  \"version\": \"0.1.0\",\n  \"tools\": [\n    {\"name\": \"get_api_users\", \"method\": \"GET\", \"path\": \"/api/users\"},\n    {\"name\": \"get_api_users_by_user_id\", \"method\": \"GET\", \"path\": \"/api/users/{user_id}\"},\n    {\"name\": \"get_api_users_by_user_id_posts\", \"method\": \"GET\", \"path\": \"/api/users/{user_id}/posts\"},\n    {\"name\": \"post_api_users\", \"method\": \"POST\", \"path\": \"/api/users\"}\n  ]\n}",
+    "mcp_server.py": "from mcp.server.fastmcp import FastMCP\nfrom client import Client\n\nmcp = FastMCP(\"demo-users-api\")\n_client = Client()\n\n@mcp.tool()\ndef get_api_users(page: int | None = None):\n    \"\"\"GET /api/users\"\"\"\n    return _client.get_api_users(page=page)\n\n# ... 3 more tools ...\n\nif __name__ == \"__main__\":\n    mcp.run()\n"
+  },
+  "verification": {
+    "passed": true,
+    "iterations": 1,
+    "total_tools": 4,
+    "passed_tools": 4,
+    "failures": [],
+    "backend": "docker",
+    "log": ["Docker sandbox (--network none): 4/4 tools succeeded."]
+  },
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "calls": 0,
+    "latency_s": 0.0,
+    "by_node": {}
+  },
+  "log": [
+    "Discovery: importing recorded traffic from samples/sample.har...",
+    "Discovery: captured 4 API calls.",
+    "Analyze: building the typed API spec + dependency graph...",
+    "Analyze: 4 endpoints, 3 dependency edges.",
+    "Synthesize: generating typed client + MCP server + manifest...",
+    "Synthesize: produced 5 files.",
+    "Verify: running tools in the 'docker' sandbox against the replay...",
+    "Verify: 4/4 tools passed (passed=True)."
+  ],
+  "error": "",
+  "created_at": "2026-06-23T08:10:00+00:00",
+  "updated_at": "2026-06-23T08:10:42+00:00"
+}

@@ -1,0 +1,48 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*_token*
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs
+venv/
+.venv/
+env/
+
+# Local data / artifacts / caches
+jobs/
+artifacts/
+*.sqlite
+*.sqlite3
+.cache/
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Transfer bundle / reassembly output (not part of the repo)
+ALL_FILES/
+*_rebuilt/
+
+# Anything from work — must never leak into this public repo
+work/
+*company*
+*corp*
+*internal*
